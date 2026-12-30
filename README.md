@@ -1,10 +1,50 @@
 # Footprint-Aware Pruning of Mesh Colors beneath Vector Overlays
 
-[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)
+**Yongqi Luo · Jimei University** &nbsp; · &nbsp; [Project](https://github.com/clearlove-civ6/mesh-color-pruning) &nbsp; · &nbsp; [Releases](https://github.com/clearlove-civ6/mesh-color-pruning/releases) &nbsp; · &nbsp; [MIT + NO CLAUDE (MITNC-1.0)](LICENSE)
 
-This archive contains the offline optimizer, eight generated inputs, three sample meshes, numerical panels and reference tables for the paper. It needs no game installation, GPU, model download or network connection once NumPy is installed. The optional garment calculation uses a restricted input described below.
+How much background color can a triangular mesh discard beneath a vector label? The encoder groups samples by pixel and by leaf, then chooses subdivisions subject to a split cap. The reference implementation compares the two-start pointwise and grouped updates with the same starting cuts.
 
-## Start here
+## Choose a download
+
+| File | What it contains | How to start |
+| --- | --- | --- |
+| **Mimino-source.zip** | Python experiments, PLY samples, numerical results, offline page source and Windows viewer source | Extract, then follow the Python commands below. No game or GPU is needed for the eight procedural charts. |
+| **Mimino-win-x64.zip** | Windows application, two sets of model inputs, six synchronized comparison captures, the article and an offline results page | When the authorized package is available, extract the entire folder. Open `Results.html` or run `MiminoComparison.exe`. The default pair is B+C. Select A+B+C to compare all three. |
+
+The Windows package contains restricted third-party components. Its distribution is separate from the source archive and is subject to permission. The source archive and GitHub's automatic source snapshot do not contain the character, a viewer binary or any character screenshots.
+
+## What the measurements show
+
+At 682 splits on eight generated fields, the grouped method lowers mean evaluation error by **2.61%**. The garment result below uses 2,730 splits and two initializations for each method. The maps show pointwise error minus grouped error. Teal marks a decrease in error and orange an increase. The color scale saturates at ±0.002. The percentages describe each view separately.
+
+| 1 × 2 | 2 × 1 | 2 × 4 | 4 × 2 | 4 × 8 |
+|:---:|:---:|:---:|:---:|:---:|
+| ![View 1](Plots/view-1.png) | ![View 2](Plots/view-2.png) | ![View 3](Plots/view-3.png) | ![View 4](Plots/view-4.png) | ![View 5](Plots/view-5.png) |
+| +10.82% | +0.33% | +1.97% | −4.33% | +9.68% |
+
+The mean garment error decreases by **0.29%**, while the compressed body grows by **331 bytes**. The 4 × 2 case has the largest baseline error. The reported mean improvement uses the ratio of mean errors. See [view data](Plots/views.csv) and [the full table](reference/badge.csv).
+
+The live viewer shows full models before the paper's pruning experiment. The character and weapon GLBs occupy 48,749,116 bytes. The corresponding unpruned VPCs occupy 4,319,816 bytes. The representation, shader and codec all change. This is a file comparison, not an estimate of GPU speed or the isolated benefit of pruning.
+
+## Build the viewer or inspect the results
+
+See [the viewer build guide](viewer/README.md). Rebuilding the Windows host requires the matching Windows archive for pinned dependencies and six models. The script reads the original executable as a resource container, checks its digest and compiles the C# host locally. The upstream character production pipeline and third-party source distributions are outside this package.
+
+With the two folders side by side, use these commands from the extracted source root.
+
+```powershell
+.\viewer\build.ps1 -ReleaseDir ..\Mimino-win-x64
+.\viewer\dist\MiminoComparison.exe --view=ABC
+```
+
+The [offline results page](presentation/Results.html) shows the numerical results. To reproduce the full gallery, rename [Gallery.template.html](presentation/Gallery.template.html) to Results.html and place it beside the authorized Windows package's `Screenshots` and `Plots` folders. The gallery requires no server. Its six captures use the same camera within each pair. The portrait and lettering are manually assisted reconstructions. The executable needs Windows x64, WebView2 and a compatible graphics driver.
+
+## Reproduce the experiments
+
+The experiments are independent of the Windows build. The optional garment computation requires the exact `Body.vpc` described below.
+
+
+### Environment
 
 The reference environment used 64-bit CPython 3.12.9 and NumPy 2.2.6 on Windows. Open a terminal in the directory containing this README. Use a clean environment and leave Python assertions enabled.
 
@@ -62,10 +102,20 @@ This archive does not contain the character or viewer. Only a lawful local copy 
 
 The garment calculation reconstructs the two trees and re-encodes the whole body in memory. It writes 30 numerical rows to `results/badge.csv`. It never exports a character model. The full input must recompress byte for byte with the local LZMA1 implementation. If that assertion fails, report the Python and liblzma versions and do not compare compressed lengths.
 
+### Five-view diagnostic
+
+With the same input and environment, use the following additional command.
+
+```powershell
+.\.venv\Scripts\python.exe badge_panels.py --body "D:\local-data\Body.vpc"
+```
+
+This recomputes both selected cuts, verifies ten per-view values against the reference rows, and regenerates `results/badge-panels/views.csv` and five lossless maps. Their names follow the order of the five evaluation views in the paper. Positive means lower error for the grouped update. The input is only read. No character mesh is written.
+
 ## Scope and attribution
 
-OpenAI Codex (GPT-6) assisted with the research design, programming, analysis and manuscript. All panels come directly from the numerical arrays. No game assets, proprietary viewer, third-party research PDFs, personal data or secret keys are required for the main experiment. No license to third-party assets is granted by this archive.
+OpenAI Codex (GPT-6) assisted with the research design, programming, analysis and manuscript. The error maps and procedural panels come directly from the numerical arrays. No game assets, proprietary viewer, third-party research PDFs, personal data or secret keys are required for the main experiment. No license to third-party assets is granted by this archive.
 
 ## License
 
-The original code, procedural model examples and accompanying results in this repository are provided under [MITNC-1.0](LICENSE). Third-party assets and external dependencies remain subject to their own terms.
+The original research code, generated PLY samples and accompanying measurements are provided under [MITNC-1.0](LICENSE). See [viewer notices](viewer/THIRD_PARTY_NOTICES.txt) and [vendor files](viewer/vendor/) for separate terms. No permission to redistribute third-party character assets, screenshots, embedded libraries or other external resources is granted here.

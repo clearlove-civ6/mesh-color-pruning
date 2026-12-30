@@ -7,3 +7,9 @@ __pycache__/
 *.zip
 results/*.csv
 results/panels/
+
+results/badge-panels/
+Screenshots/
+*.dll
+*.hdr
+*.pdf
