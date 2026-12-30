@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+*.vpc
+*.glb
+*.exe
+*.zip
+results/*.csv
+results/panels/
